@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yamato</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface-hover: #1f1f1f;
+    --border: #262626;
+    --text: #f5f5f5;
+    --text-muted: #8a8a8a;
+    --accent: #ffffff;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  #home-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    gap: 28px;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand img {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    filter: invert(1) brightness(0.95);
+  }
+  .brand-title {
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text);
+  }
+  .search-wrap {
+    width: 100%;
+    max-width: 620px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .search-bar {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 8px 6px 20px;
+    transition: border-color 0.2s;
+  }
+  .search-bar:focus-within {
+    border-color: #555;
+  }
+  .search-bar input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 15px;
+    padding: 10px 0;
+  }
+  .search-bar input::placeholder {
+    color: var(--text-muted);
+  }
+  .search-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .search-btn:hover {
+    opacity: 0.85;
+  }
+  .quick-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .quick-btn {
+    background: var(--surface);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .quick-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+  #browser-view {
+    display: none;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    height: 48px;
+  }
+  .tool-btn {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tool-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+  .url-input {
+    flex: 1;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    outline: none;
+  }
+  .url-input:focus {
+    border-color: #555;
+  }
+  #viewport {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+  <div id="home-view">
+    <div class="brand">
+      <img src="/icon.png" alt="Yamato">
+      <div class="brand-title">Yamato</div>
+    </div>
+    <div class="search-wrap">
+      <div class="search-bar">
+        <input id="homeInput" type="text" placeholder="URL または検索キーワードを入力..." autocomplete="off" autofocus>
+        <button class="search-btn" onclick="navigateFrom(document.getElementById('homeInput').value)">開く</button>
+      </div>
+      <div class="quick-links">
+        <button class="quick-btn" onclick="navigateFrom('https://www.wikipedia.org')">Wikipedia</button>
+        <button class="quick-btn" onclick="navigateFrom('https://duckduckgo.com')">DuckDuckGo</button>
+        <button class="quick-btn" onclick="navigateFrom('https://example.com')">Example</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="browser-view">
+    <div class="toolbar">
+      <button class="tool-btn" onclick="goHome()" title="ホーム">⌂</button>
+      <button class="tool-btn" onclick="goBack()" title="戻る">←</button>
+      <button class="tool-btn" onclick="goForward()" title="進む">→</button>
+      <button class="tool-btn" onclick="reloadPage()" title="更新">↻</button>
+      <input id="urlBar" class="url-input" type="text" placeholder="https://...">
+      <button class="search-btn" onclick="navigateFrom(document.getElementById('urlBar').value)">移動</button>
+    </div>
+    <iframe id="viewport" sandbox="allow-scripts allow-forms allow-popups allow-same-origin"></iframe>
+  </div>
+
+<script>
+  const PROXY = '/proxy?url=';
+  const historyStack = [];
+  let historyIndex = -1;
+
+  const homeView = document.getElementById('home-view');
+  const browserView = document.getElementById('browser-view');
+  const viewport = document.getElementById('viewport');
+  const urlBar = document.getElementById('urlBar');
+  const homeInput = document.getElementById('homeInput');
+
+  homeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') navigateFrom(homeInput.value);
+  });
+  urlBar.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') navigateFrom(urlBar.value);
+  });
+
+  function resolveTarget(raw) {
+    const val = raw.trim();
+    if (!val) return '';
+    if (val.startsWith('http://') || val.startsWith('https://')) return val;
+    if (val.includes(' ') || !val.includes('.')) {
+      return 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(val);
+    }
+    return 'https://' + val;
+  }
+
+  function loadUrl(target, pushHistory = true) {
+    if (!target) return;
+    homeView.style.display = 'none';
+    browserView.style.display = 'flex';
+    urlBar.value = target;
+    viewport.src = PROXY + encodeURIComponent(target);
+
+    if (pushHistory) {
+      historyStack.splice(historyIndex + 1);
+      historyStack.push(target);
+      historyIndex = historyStack.length - 1;
+    }
+  }
+
+  function navigateFrom(raw) {
+    const target = resolveTarget(raw);
+    loadUrl(target, true);
+  }
+
+  function goHome() {
+    viewport.src = 'about:blank';
+    browserView.style.display = 'none';
+    homeView.style.display = 'flex';
+    homeInput.value = '';
+    homeInput.focus();
+  }
+
+  function goBack() {
+    if (historyIndex > 0) {
+      historyIndex--;
+      loadUrl(historyStack[historyIndex], false);
+    }
+  }
+
+  function goForward() {
+    if (historyIndex < historyStack.length - 1) {
+      historyIndex++;
+      loadUrl(historyStack[historyIndex], false);
+    }
+  }
+
+  function reloadPage() {
+    if (historyIndex >= 0) {
+      loadUrl(historyStack[historyIndex], false);
+    }
+  }
+</script>
+</body>
+</html>
